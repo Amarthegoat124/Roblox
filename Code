@@ -1,0 +1,60 @@
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from PIL import Image
+import pytesseract
+import time
+
+# Set up the webdriver
+driver = webdriver.Chrome()
+
+# Open Roblox
+driver.get("https://www.roblox.com")
+
+# Log in (replace 'your_username' and 'your_password' with actual credentials)
+username = driver.find_element(By.NAME, "c_username")
+password = driver.find_element(By.NAME, "c_password")
+username.send_keys("your_username")
+password.send_keys("your_password")
+password.send_keys(Keys.RETURN)
+
+# Wait for the captcha to appear
+time.sleep(5)
+
+# Locate the captcha element (replace 'captcha-id' with the actual ID of the captcha element)
+captcha_element = driver.find_element(By.ID, "captcha-id")
+
+# Capture the captcha image
+captcha_image = captcha_element.screenshot_as_png
+
+# Save the captcha image
+with open("captcha.png", "wb") as file:
+    file.write(captcha_image)
+
+# Open the captcha image
+captcha_image = Image.open("captcha.png")
+
+# Preprocess the image (e.g., convert to grayscale, thresholding)
+captcha_image = captcha_image.convert("L")
+captcha_image = captcha_image.point(lambda p: p > 150 and 255)
+
+# Use pytesseract to do OCR on the image
+captcha_text = pytesseract.image_to_string(captcha_image)
+
+print("Captcha Text:", captcha_text)
+
+# Locate the captcha input field and submit button (replace with actual IDs)
+captcha_input = driver.find_element(By.ID, "captcha-input-id")
+submit_button = driver.find_element(By.ID, "submit-button-id")
+
+# Enter the captcha text
+captcha_input.send_keys(captcha_text)
+
+# Submit the form
+submit_button.click()
+
+# Wait to see if the login was successful
+time.sleep(5)
+
+# Close the browser
+driver.quit()
